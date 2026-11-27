@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Travel</title>
+
+    <!-- CSS: colours, spacing, cards, and layout -->
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f8fb;
+            color: #182c44;
+        }
+
+        header, footer {
+            padding: 20px;
+            background: #102c54;
+            color: white;
+            text-align: center;
+        }
+
+        header h2 {
+            margin: 0 0 12px;
+        }
+
+        nav a, footer a {
+            color: white;
+        }
+
+        nav a {
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .hero {
+            padding: 65px 16px;
+            text-align: center;
+            color: white;
+            background:
+                linear-gradient(#102c5499, #102c54bb),
+                url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200")
+                center / cover;
+            background-color: #285176;
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: clamp(36px, 6vw, 64px);
+        }
+
+        .search-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        input, select, button {
+            padding: 11px 14px;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        input, select {
+            border: 1px solid #a4b4c5;
+            background: white;
+        }
+
+        button {
+            border: none;
+            background: #a94708;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #843706;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 24px 16px 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+            gap: 18px;
+        }
+
+        .card, .planner {
+            padding: 18px;
+            border: 1px solid #d9e3ec;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 3px 12px #102c5410;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .price {
+            color: #186437;
+            font-weight: bold;
+        }
+
+        .planner {
+            max-width: 560px;
+            margin: 30px auto 0;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 5px;
+            font-weight: bold;
+        }
+
+        .planner input, .planner select {
+            width: 100%;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .secondary {
+            background: #42576d;
+        }
+
+        #summary {
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HTML: the visible parts of the website -->
+    <header id="home">
+        <h2>✈️ Dream Travel</h2>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#places">Places</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Explore India</h1>
+        <p>Find a destination and see what your trip could cost.</p>
+
+        <form id="searchForm" class="search-bar">
+            <input type="search" id="search" aria-label="Search destinations"
+                   placeholder="Try Goa or Jaipur">
+            <button type="submit">Search</button>
+        </form>
+    </section>
+
+    <main>
+        <section id="places">
+            <h2>Step 1 · Choose a destination</h2>
+            <p>Prices shown are sample Standard package rates per person.</p>
+            <div id="result" class="grid"></div>
+        </section>
+
+        <section id="planner" class="planner" hidden>
+            <h2 id="tripTitle"></h2>
+
+            <form id="detailsForm">
+                <h3>Step 2 · Enter trip details</h3>
+
+                <label for="travelDate">Departure date</label>
+                <input type="date" id="travelDate" required>
+
+                <label for="travellers">Number of travellers</label>
+                <input type="number" id="travellers"
+                       min="1" max="100" step="1" value="1" required>
+
+                <div class="actions">
+                    <button type="submit">Choose package</button>
+                </div>
+            </form>
+
+            <form id="packageForm" hidden>
+                <h3>Step 3 · Choose your package</h3>
+
+                <label for="package">Package price per person</label>
+                <select id="package"></select>
+
+                <p class="price" id="estimate" aria-live="polite"></p>
+
+                <div class="actions">
+                    <button type="button" class="secondary" id="backToDetails">
+                        Back
+                    </button>
+                    <button type="submit">Review trip</button>
+                </div>
+            </form>
+
+            <section id="review" hidden>
+                <h3>Step 4 · Review your trip</h3>
+                <p id="summary"></p>
+                <div class="actions">
+                    <button type="button" class="secondary" id="editPackage">
+                        Edit package
+                    </button>
+                    <button type="button" id="startAgain">Plan another trip</button>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer id="contact">
+        <h3>Contact Us</h3>
+        <a href="mailto:dreamtravel@gmail.com">dreamtravel@gmail.com</a>
+        <p>©️ 2026 Dream Travel</p>
+    </footer>
+
+    <!-- JavaScript: destination search, planner steps, and calculations -->
+    <script>
+        const places = [
+            { name: "Goa",      price: 5000,  days: 3, highlight: "Beaches and colourful lanes" },
+            { name: "Manali",   price: 7000,  days: 4, highlight: "Mountain views and pine forests" },
+            { name: "Jaipur",   price: 4000,  days: 3, highlight: "Palaces and old city bazaars" },
+            { name: "Kashmir",  price: 10000, days: 5, highlight: "Lakes and Himalayan valleys" },
+            { name: "Delhi",    price: 3500,  days: 2, highlight: "Monuments and market streets" },
+            { name: "Kerala",   price: 8000,  days: 4, highlight: "Backwaters and village walks" },
+            { name: "Agra",     price: 4500,  days: 2, highlight: "The Taj Mahal and Mughal gardens" },
+            { name: "Mumbai",   price: 6500,  days: 3, highlight: "Marine Drive and waterfront walks" },
+            { name: "Varanasi", price: 4800,  days: 3, highlight: "Riverside ghats and old-town lanes" }
+        ];
+
+        const packages = [
+            { name: "Standard", extra: 0 },
+            { name: "Guided sightseeing", extra: 1200 },
+            { name: "Guided sightseeing and meals", extra: 2200 }
+        ];
+
+        const result = document.getElementById("result");
+        const planner = document.getElementById("planner");
+        const detailsForm = document.getElementById("detailsForm");
+        const packageForm = document.getElementById("packageForm");
+        const review = document.getElementById("review");
+        const travelDate = document.getElementById("travelDate");
+        const travellers = document.getElementById("travellers");
+        const packageSelect = document.getElementById("package");
+
+        let selectedPlace;
+
+        function money(amount) {
+            return "₹" + amount.toLocaleString("en-IN");
+        }
+
+        function showPlaces(data) {
+            result.replaceChildren();
+
+            if (data.length === 0) {
+                result.textContent = "Place not found. Try another destination.";
+                return;
+            }
+
+            for (const place of data) {
+                const card = document.createElement("article");
+                card.className = "card";
+
+                card.innerHTML = `
+                    <h3>${place.name}</h3>
+                    <p>${place.highlight}</p>
+                    <p>${place.days}-day trip</p>
+                    <p class="price">${money(place.price)} per person</p>
+                    <button type="button">Plan trip</button>
+                `;
+
+                card.querySelector("button").onclick = function () {
+                    startTrip(place);
+                };
+
+                result.appendChild(card);
+            }
+        }
+
+        function searchPlaces() {
+            const search = document.getElementById("search").value.trim().toLowerCase();
+            const matches = places.filter(function (place) {
+                return place.name.toLowerCase().includes(search);
+            });
+            showPlaces(matches);
+        }
+
+        function showStep(step) {
+            detailsForm.hidden = step !== 2;
+            packageForm.hidden = step !== 3;
+            review.hidden = step !== 4;
+        }
+
+        function startTrip(place) {
+            selectedPlace = place;
+            detailsForm.reset();
+            document.getElementById("tripTitle").textContent = "Your " + place.name + " trip";
+
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, "0");
+            const day = String(today.getDate()).padStart(2, "0");
+            travelDate.min = `${year}-${month}-${day}`;
+
+            packageSelect.replaceChildren();
+            for (const item of packages) {
+                const option = document.createElement("option");
+                option.textContent = `${item.name} · ${money(place.price + item.extra)}`;
+                packageSelect.appendChild(option);
+            }
+
+            planner.hidden = false;
+            showStep(2);
+            planner.scrollIntoView({ block: "start" });
+            travelDate.focus();
+        }
+
+        function getPricePerPerson() {
+            const chosenPackage = packages[packageSelect.selectedIndex];
+            return selectedPlace.price + chosenPackage.extra;
+        }
+
+        function updateEstimate() {
+            const total = getPricePerPerson() * Number(travellers.value);
+            document.getElementById("estimate").textContent =
+                "Estimated group total: " + money(total);
+        }
+
+        document.getElementById("search").oninput = searchPlaces;
+
+        document.getElementById("searchForm").onsubmit = function (event) {
+            event.preventDefault();
+            searchPlaces();
+            document.getElementById("places").scrollIntoView();
+        };
+
+        detailsForm.onsubmit = function (event) {
+            event.preventDefault();
+            updateEstimate();
+            showStep(3);
+            packageSelect.focus();
+        };
+
+        packageSelect.onchange = updateEstimate;
+
+        packageForm.onsubmit = function (event) {
+            event.preventDefault();
+
+            const chosenPackage = packages[packageSelect.selectedIndex];
+            const price = getPricePerPerson();
+            const count = Number(travellers.value);
+            const date = new Date(travelDate.value + "T12:00:00");
+
+            document.getElementById("summary").textContent = [
+                `Destination: ${selectedPlace.name} · ${selectedPlace.days} days`,
+                `Departure: ${date.toLocaleDateString("en-IN", { dateStyle: "long" })}`,
+                `Package: ${chosenPackage.name}`,
+                `Price per person: ${money(price)}`,
+                `Estimated total: ${money(price)} × ${count} = ${money(price * count)}`
+            ].join("\n");
+
+            showStep(4);
+            document.getElementById("editPackage").focus();
+        };
+
+        document.getElementById("backToDetails").onclick = function () {
+            showStep(2);
+            travelDate.focus();
+        };
+
+        document.getElementById("editPackage").onclick = function () {
+            showStep(3);
+            packageSelect.focus();
+        };
+
+        document.getElementById("startAgain").onclick = function () {
+            planner.hidden = true;
+            document.getElementById("search").value = "";
+            showPlaces(places);
+            document.getElementById("search").focus();
+        };
+
+        showPlaces(places);
+    </script>
+</body>
+</html>
